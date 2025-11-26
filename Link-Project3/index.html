@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="he">
+<head>
+    <meta charset="UTF-8" />
+    <title>פתיחת טיוטת מייל ב-Outlook</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            direction: rtl;
+            background: #f5f6fa;
+            padding: 40px;
+        }
+
+        .container {
+            width: 450px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 0 12px rgba(0,0,0,0.15);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 25px;
+            color: #333;
+        }
+
+        label {
+            font-weight: bold;
+            margin-top: 15px;
+            display: block;
+        }
+
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 10px;
+            margin-top: 6px;
+            border: 1px solid #bbb;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        input[type="file"] {
+            margin-top: 10px;
+        }
+
+        button {
+            width: 100%;
+            background: #3498db;
+            color: white;
+            padding: 12px;
+            margin-top: 25px;
+            border: none;
+            border-radius: 6px;
+            font-size: 17px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #2980b9;
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+    <h2>יצירת טיוטת מייל</h2>
+
+    <form id="emailForm">
+
+        <label>נושא:</label>
+        <input type="text" id="subject" required />
+
+        <label>נמענים (מופרדים בפסיק):</label>
+        <input type="text" id="recipients" required />
+
+        <label>תוכן ההודעה:</label>
+        <textarea id="body" rows="5" required></textarea>
+
+        <label>קובץ מצורף:</label>
+        <input type="file" id="attachment" accept=".pdf,.doc,.docx" required />
+
+        <button type="submit">פתח טיוטות ב-Outlook</button>
+    </form>
+</div>
+
+<script>
+document.getElementById("emailForm").addEventListener("submit", async function(e) {
+    e.preventDefault();
+
+    const subject = document.getElementById("subject").value;
+    const body = document.getElementById("body").value;
+    const recipients = document.getElementById("recipients").value.split(",");
+    const attachment = document.getElementById("attachment").files[0];
+
+    const formData = new FormData();
+    formData.append("subject", subject);
+    formData.append("body", body);
+    formData.append("recipients", JSON.stringify(recipients));
+    formData.append("attachment", attachment);
+
+    const response = await fetch("http://127.0.0.1:5000/send_email", {
+        method: "POST",
+        body: formData
+    });
+
+    if (response.ok)
+        alert("הטיוטות נפתחו בהצלחה!");
+    else
+        alert("שגיאה: לא ניתן לשלוח לשרת");
+});
+</script>
+
+</body>
+</html>
